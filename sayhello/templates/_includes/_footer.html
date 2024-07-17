@@ -1,0 +1,121 @@
+<!-- Footer -->
+<footer>
+    <br />
+    <center class="dibu">
+        <div style=" line-height: 20px;font-size: 9pt;font-weight: bold;">
+            <span>
+                "
+                <span style="color: rgb(13, 109, 252); font-weight: bold;" id="hitokoto">
+                    <a href="#" id="hitokoto_text">
+                        人生最大的遗憾,就是在最无能为力的时候遇到一个想要保护一生的人.
+                    </a>
+                </span> "
+            </span>
+            <p style="margin-left: 10rem;font-size: 8pt;">
+                <small>
+                    —— Anwen's Cloud
+                </small>
+            </p>
+        </div>
+
+        <div style="font-size: 13px; font-weight: bold;">
+            <span class="nav-item">
+                <a class="nav-link" href="xxxxxxxxxx" target="_blank">
+                    <i class="fab fa-qq" style="color:#409EFF" aria-hidden="true">
+                    </i>
+                    QQ |
+                </a>
+            </span>
+            <span class="nav-item">
+                <a class="nav-link" href="xxxxxx" target="_blank">
+                    <i class="fas fa-edit" style="color:#409EFF" aria-hidden="true">
+                    </i>
+                    博客 |
+                </a>
+            </span>
+            <span class="nav-item">
+                <a class="nav-link" href="xxxxxxxx" target="_blank">
+                    <i class="fas fa-comment-lines" style="color:#409EFF;" aria-hidden="true">
+                    </i>
+                    留言 |
+                </a>
+            </span>
+            <br />
+            <span>
+                本站总访问量<span id="busuanzi_value_site_pv" style="color: rgb(13, 109, 252); font-weight: bold;"></span> 次 
+                本站总访客数<span id="busuanzi_value_site_uv" style="color: rgb(13, 109, 252); font-weight: bold;"></span> 人
+            </span>
+            <br />
+            <!--添加备案信息-->
+            <span class="nav-item">
+                <a class="nav-link" href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank">
+                    <i class="fa-solid fa-shield-check" style="color:#409EFF;" aria-hidden="true">
+                    </i>
+                    ICP备xxxxxxxxxx号
+                </a>
+            </span>
+        </div>
+    </center>
+    <br />
+    <br />
+    </div>
+</footer>
+
+<!--一言API-->
+<script src="https://v1.hitokoto.cn/?encode=js&select=%23hitokoto" defer></script>
+
+<!--不蒜子计数器-->
+<script>
+    (function(){
+    var eleList = [
+        {
+            id: 'busuanzi_value_site_pv', 
+            ele: null,
+            initCount: _getInitCount(1940)
+        },
+        {
+            id: 'busuanzi_value_site_uv',
+            ele: null,
+            initCount: _getInitCount(932)
+        },
+        {
+            id: 'busuanzi_value_page_pv',
+            ele: null,
+            initCount: _getInitCount(123)
+        },
+    ]
+
+    for(var i=0;i<eleList.length;i++){
+        var eleObj = eleList[i]
+        eleObj.ele = document.getElementById(eleObj.id)
+        _defineProperty(eleObj,'innerHTML')
+    }
+
+    function _defineProperty(eleObj,key){
+        var ele = eleObj.ele
+        Object.defineProperty(ele,key,{
+            set(originVal){
+                // 设置了 setter 之后，无法通过 innerHTML 设置值
+                _updateCount(eleObj,originVal)
+            }
+        })
+    }
+
+    function _updateCount(eleObj,originVal){
+        var initCount = eleObj.initCount
+        var ele = eleObj.ele
+        // 通过 innerText 折中实现
+        ele.innerText = parseInt(originVal) + initCount
+    }
+
+    function _getInitCount(seed){
+        var n = 1000 * 3600 * 24
+        var dayNum = Date.now() / n 
+        var date = new Date(2020,9,3)
+        var dateDay = Date.parse(date) / n
+        var dis = dayNum - dateDay
+        return parseInt(dis * seed)
+    }
+})()
+</script>
+

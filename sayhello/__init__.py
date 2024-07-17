@@ -1,24 +1,31 @@
-# -*- coding: utf-8 -*-
-"""
-"""
 import os
 
 from flask import Flask, render_template
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError
-
 import click
-from faker import Faker  # 将Faker导入移动到文件顶部
 
-from sayhello.extensions import bootstrap, db, login_manager, moment, oauth
-from sayhello.models import Message
+from sayhello.View import main_bp, auth_bp, user_bp
+from sayhello.Model import Message, Role, User
+from sayhello.extensions import bootstrap, db, login_manager, moment, whooshee, mail, oauth
 from sayhello.config import config  # 导入存储配置的字典
 
-from sayhello.blueprints.hello import hello_bp
-
-fake = Faker()  # 在文件级别创建一个Faker实例，避免在函数内部多次创建
 
 def create_app(config_name=None):
+    """
+    创建 Flask web 应用程序实例。
+    
+    Args:
+        config_name (str, optional): 应用程序配置名称。默认为 None，将从环境变量 'FLASK_ENV' 中获取，
+            如果未设置则使用 'development' 作为默认值。
+    
+    Returns:
+        Flask: 返回一个 Flask web 应用程序实例。
+    
+    Raises:
+        ValueError: 如果给定的 `config_name` 不在配置字典 `config` 的键中，则引发 ValueError 异常。
+    
+    """
     if config_name is None:
         # 从环境变量中获取FLASK_ENV，并设置默认值，同时确保它是有效的配置名称
         config_name = os.getenv('FLASK_ENV', 'development')
@@ -29,13 +36,13 @@ def create_app(config_name=None):
 
     # 导入配置，根据配置环境实例化对象
     app.config.from_object(config[config_name])
-    # app.config.from_pyfile('settings.py')  # 从settings.py文件中读取配置
 
     # 注册扩展
     register_extensions(app)
     register_commands(app)
     register_blueprints(app)
     register_errorhandlers(app)
+    register_shell_context(app)
 
     app.jinja_env.trim_blocks = True
     app.jinja_env.lstrip_blocks = True
@@ -46,12 +53,47 @@ def create_app(config_name=None):
 def register_extensions(app):
     bootstrap.init_app(app)
     db.init_app(app)
-    # login_manager.init_app(app)
+    login_manager.init_app(app)
     moment.init_app(app)
+    mail.init_app(app)
+    moment.init_app(app)
+    whooshee.init_app(app)
     oauth.init_app(app)
 
 def register_blueprints(app):
-    app.register_blueprint(hello_bp)
+    app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp, url_prefix='/auth')
+    app.register_blueprint(user_bp, url_prefix='/user')
+
+def register_shell_context(app):
+    @app.shell_context_processor
+    def make_shell_context():
+        return dict(db=db, User=User)
+
+def register_errorhandlers(app):
+    @app.errorhandler(400)
+    def bad_request(e):
+        return render_template('error/400.html'), 400
+
+    @app.errorhandler(403)
+    def forbidden(e):
+        return render_template('error/403.html'), 403
+
+    @app.errorhandler(404)
+    def page_not_found(e):
+        return render_template('error/404.html'), 404
+
+    @app.errorhandler(413)
+    def request_entity_too_large(e):
+        return render_template('error/413.html'), 413
+
+    @app.errorhandler(500)
+    def internal_server_error(e):
+        return render_template('error/500.html'), 500
+
+    @app.errorhandler(CSRFError)
+    def handle_csrf_error(e):
+        return render_template('error/400.html', description=e.description), 500
 
 def register_commands(app):
     @app.cli.command()
@@ -66,51 +108,33 @@ def register_commands(app):
         click.echo('Initialized database.')
 
     @app.cli.command()
-    @click.option('--count', default=20, help='Quantity of messages, default is 20.')
-    def forge(count):
-        """Generate fake messages."""
-        # 输出提示信息
-        click.echo('Working...')
+    def init():
+        """Initialize Albumy."""
+        click.echo('Initializing the database...')
+        db.create_all()
 
-        # 循环 count 次，生成假消息
-        for i in range(count):
-            message = Message(
-                # 生成随机姓名
-                name=fake.name(),
-                # 生成随机句子
-                body=fake.sentence(),
-                # 生成今年内的随机日期时间
-                timestamp=fake.date_time_this_year()
-            )
-            # 将生成的假消息添加到数据库会话中
-            db.session.add(message)
+        click.echo('Initializing the roles and permissions...')
+        Role.init_role()
 
-        # 提交数据库会话，将假消息保存到数据库中
-        db.session.commit()
-        # 输出提示信息，显示生成的假消息数量
-        click.echo('Created %d fake messages.' % count)
+        click.echo('Done.')
 
-def register_errorhandlers(app):
-    @app.errorhandler(400)
-    def bad_request(e):
-        return render_template('errors/400.html'), 400
+    @app.cli.command()
+    @click.option('--user', default=10, help='Quantity of users, default is 10.')
+    @click.option('--message', default=50, help='Quantity of messages, default is 50.')
+    def forge(user, message):
+        """Generate fake data."""
 
-    @app.errorhandler(403)
-    def forbidden(e):
-        return render_template('errors/403.html'), 403
+        from sayhello.utils import fake_admin, fake_user, fake_message
 
-    @app.errorhandler(404)
-    def page_not_found(e):
-        return render_template('errors/404.html'), 404
+        db.drop_all()
+        db.create_all()
 
-    @app.errorhandler(413)
-    def request_entity_too_large(e):
-        return render_template('errors/413.html'), 413
-
-    @app.errorhandler(500)
-    def internal_server_error(e):
-        return render_template('errors/500.html'), 500
-
-    @app.errorhandler(CSRFError)
-    def handle_csrf_error(e):
-        return render_template('errors/400.html', description=e.description), 500
+        click.echo('Initializing the roles and permissions...')
+        Role.init_role()
+        click.echo('Generating the administrator...')
+        fake_admin()
+        click.echo('Generating %d users...' % user)
+        fake_user(user)
+        click.echo('Generating %d messages...' % message)
+        fake_message(message)
+        click.echo('Done.')

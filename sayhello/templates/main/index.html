@@ -2,6 +2,19 @@
 {% from 'bootstrap/form.html' import render_form %}
 
 {% block content %}
+    <header>
+        <h1 class="text-center display-4">
+            <a href="{{ url_for('main.index') }}" class="text-success"><strong>Say Hello</strong></a>
+            <small class="text-muted sub-title">to the world</small>
+        </h1>
+    </header>
+    {% for message in get_flashed_messages() %}
+        <div class="alert alert-info">
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+            {{ message }}
+        </div>
+    {% endfor %}
+    
     <div class="hello-form">
         {{ render_form(form, action=request.full_path) }}
     </div>

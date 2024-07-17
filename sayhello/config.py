@@ -15,6 +15,11 @@ else:
 
 # dev_db = prefix + os.path.join(os.path.dirname(app.root_path), 'data.db')
 
+class Operations:
+    CONFIRM = 'confirm'
+    RESET_PASSWORD = 'reset-password'
+    CHANGE_EMAIL = 'change-email'
+
 # 基础配置，使用继承的方式
 class BaseConfig(object):
     SECRET_KEY = os.getenv('SECRET_KEY', 'secret string')
@@ -25,6 +30,18 @@ class BaseConfig(object):
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_RECORD_QUERIES = True
     SQLALCHEMY_DATABASE_URI = prefix + os.path.join(basedir, 'data.db')
+
+    ADMIN_EMAIL = os.getenv('ALBUMY_ADMIN', 'admin@helloflask.com')
+    MAIL_SUBJECT_PREFIX = '[Albumy]'
+
+    # 邮件配置
+    MAIL_SERVER = os.getenv('MAIL_SERVER')
+    MAIL_PORT = 465
+    MAIL_USE_SSL = True
+    MAIL_USERNAME = os.getenv('MAIL_USERNAME')
+    MAIL_PASSWORD = os.getenv('MAIL_PASSWORD')
+    MAIL_DEFAULT_SENDER = ('Albumy Admin', MAIL_USERNAME)
+
 
     # Google Oauth2.0
     GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', "<your-id-ending-with>.apps.googleusercontent.com")
@@ -110,10 +127,3 @@ config = {
     'testing': TestingConfig,
     'production': ProductionConfig
 }
-
-
-# 通过环境变量来设置配置
-# export FLASK_ENV=development
-# export FLASK_ENV=production
-# export FLASK_ENV=testing
-

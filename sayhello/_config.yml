@@ -1,0 +1,40 @@
+# Site settings
+site:
+  title: 
+  SEOTitle: 
+  header-img: https://i.loli.net/2020/03/13/Kk83Nb1DUaYOi6j.png
+  email: 
+  description: 
+  keyword: 
+  url:          # your host, for absolute URL
+  baseurl: ""      # for example, '/blog' if your blog hosted on 'host/blog'
+  github_repo:  # you code repository
+
+  # SNS settings
+  RSS: true
+  # weibo_username:     
+  # zhihu_username:     
+  github_username: hibikilogy
+  # facebook_username: 
+  # jianshu_username: 
+  # twitter_username: 
+
+
+  # Markdown settings
+  # replace redcarpet to kramdown,
+  # although redcarpet can auto highlight code, the lack of header-id make the catalog impossible, so I switch to kramdown
+  # document: http://jekyllrb.com/docs/configuration/#kramdown
+  markdown: kramdown
+  highlighter: rouge
+  toc_levels: 2..3
+  kramdown:
+    input: GFM                            # use Github Flavored Markdown !important
+
+
+  # Friends
+  friends: [
+      {
+          title: "中国珂学院维基",
+          href: "https://wiki.sukasuka.cn/"
+      },
+  ]

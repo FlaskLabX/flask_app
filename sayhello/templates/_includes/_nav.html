@@ -1,0 +1,51 @@
+{% from 'bootstrap/nav.html' import render_nav_item %}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('main.index') }}">
+            <img src="{{ url_for('static', filename='favicon.ico') }}" alt="Albumy">
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarColor01"
+                aria-controls="navbarColor01" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarColor01">
+            <ul class="navbar-nav ml-auto">
+            {% if current_user.is_authenticated %}
+                <div class="dropdown nav-item">
+                    <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" role="button"
+                    aria-expanded="false">
+                        <img class="avatar-xs"
+                            src="https://s2.loli.net/2023/03/01/dYQMrXeK8GVihP3.jpg">
+                        <span class="caret"></span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right" role="menu">
+                        <h6 class="dropdown-header">Logged in as {{ current_user.username }}</h6>   
+                        <a class="dropdown-item" href="{{ url_for('user.index', username=current_user.username) }}">
+                            <span class="oi oi-person"></span> My Home
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="{{ url_for('user.edit_profile') }}">
+                            <span class="oi oi-cog"></span> Settings
+                        </a>
+                        {% if current_user.can('MODERATE') %}
+                        {% endif %}
+                        <a class="dropdown-item" href="{{ url_for('auth.logout') }}">
+                            <span class="oi oi-power-standby"></span> Logout
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <li class="nav-item">
+                    <a class="btn btn-outline-primary mr-2" href="{{ url_for('auth.login') }}">Login</a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Join Albumy</a>
+                </li>
+            {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
