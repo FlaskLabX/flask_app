@@ -70,30 +70,31 @@ def register_shell_context(app):
     def make_shell_context():
         return dict(db=db, User=User)
 
-def register_errorhandlers(app):
+def register_errors(app):
     @app.errorhandler(400)
     def bad_request(e):
-        return render_template('error/400.html'), 400
+        return render_template('error.html', description=e.description, code=e.code), 400
 
     @app.errorhandler(403)
     def forbidden(e):
-        return render_template('error/403.html'), 403
+        return render_template('error.html', description=e.description, code=e.code), 403
 
     @app.errorhandler(404)
     def page_not_found(e):
-        return render_template('error/404.html'), 404
+        return render_template('error.html', description=e.description, code=e.code), 404
 
     @app.errorhandler(413)
     def request_entity_too_large(e):
-        return render_template('error/413.html'), 413
+        return render_template('error.html', description=e.description, code=e.code), 413
 
     @app.errorhandler(500)
     def internal_server_error(e):
-        return render_template('error/500.html'), 500
+        return render_template('error.html', description='Internal Server Error', code='500'), 500
 
     @app.errorhandler(CSRFError)
     def handle_csrf_error(e):
-        return render_template('error/400.html', description=e.description), 500
+        return render_template('error.html', description=e.description, code=e.code), 400
+
 
 def register_commands(app):
     @app.cli.command()
