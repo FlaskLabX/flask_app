@@ -2,7 +2,7 @@
 """
 """
 
-from sayhello.extensions import db
+from app.extensions import db
 from tests.base import BaseTestCase
 
 

@@ -5,9 +5,9 @@ import unittest
 
 from flask import abort
 
-from sayhello import app, db
-from sayhello.models import Message
-from sayhello.commands import forge, initdb
+from app import app, db
+from app.models import Message
+from app.commands import forge, initdb
 
 
 class BaseTestCase(unittest.TestCase):

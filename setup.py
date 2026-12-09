@@ -1,7 +1,7 @@
 from setuptools import setup, find_packages
 
 setup(
-    name='sayhello',
+    name='app',
     version='0.1.0',
     author='h1s97x',
     description='Hello World example for Flask',
@@ -12,8 +12,8 @@ setup(
     ],
     entry_points={
         'console_scripts': [
-            'initdb = sayhello.commands.commands:initdb',
-            'forge = sayhello.commands.commands:forge',
+            'initdb = app.commands.commands:initdb',
+            'forge = app.commands.commands:forge',
         ],
     },
 )
